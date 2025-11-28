@@ -1,0 +1,5 @@
+export const SELECT_AGENT_KEY = 'SELECT_AGENT_KEY';
+export const USER_INFO_KEY = 'USER_INFO';
+export const CHAT_HISTORY_KEY = 'CHAT_HISTORY_KEY';
+export const FAVORITE_AGENTS_KEY = 'FAVORITE_AGENTS_KEY';
+
