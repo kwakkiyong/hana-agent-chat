@@ -29,6 +29,7 @@ export const Agent = (): JsxElement => {
             agentId: agent.agentId,
             agentName: agent.agentName,
             agentDesc: agent.agentDesc,
+            agentInstructionMessage: agent.agentInstructionMessage,
         });
         navigate('/chat', {state: {newChat: true}});
     };
@@ -45,6 +46,7 @@ export const Agent = (): JsxElement => {
             agentId: defaultAgent.agentId,
             agentName: defaultAgent.agentName,
             agentDesc: defaultAgent.agentDesc,
+            agentInstructionMessage: defaultAgent.agentInstructionMessage,
         });
 
         // 채팅 화면으로 이동 (초기 메시지 전달)

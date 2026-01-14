@@ -13,6 +13,7 @@ interface GetBotResponseParameters {
   userUuid: string;
   agentId: string;
   agentName: string;
+  agentInstructionMessage?: string;
   sessionId?: string;
   adkSessionId?: string;
   conversationHistory?: Message[]; // 채팅 히스토리 추가
@@ -34,15 +35,16 @@ const delay = (ms: number): Promise<void> => {
 const convertHistoryToOpenAIMessages = (
   history: Message[],
   agentName: string,
+  agentInstructionMessage?: string,
   maxMessages = 20,
 ): ChatMessage[] => {
   // 최근 N개 메시지만 사용 (토큰 제한 고려)
   const recentHistory = history.slice(-maxMessages);
 
-  // 시스템 메시지
+  // 시스템 메시지: agentInstructionMessage가 있으면 사용, 없으면 기본 메시지 사용
   const systemMessage: ChatMessage = {
     role: 'system',
-    content: `당신은 ${agentName}입니다. 사용자의 질문에 친절하고 정확하게 답변해주세요. 이전 대화 내용을 기억하고 맥락에 맞게 답변해주세요.`,
+    content: agentInstructionMessage || `당신은 ${agentName}입니다. 사용자의 질문에 친절하고 정확하게 답변해주세요. 이전 대화 내용을 기억하고 맥락에 맞게 답변해주세요.`,
   };
 
   // 히스토리를 OpenAI 형식으로 변환
@@ -61,7 +63,7 @@ const convertHistoryToOpenAIMessages = (
  * 무료 모델: gpt-3.5-turbo 사용
  */
 export const getBotResponse = async (parameters: GetBotResponseParameters, retryCount = 0): Promise<string> => {
-  const { userMessage, agentName, sessionId, adkSessionId, conversationHistory = [] } = parameters;
+  const { userMessage, agentName, agentInstructionMessage, sessionId, adkSessionId, conversationHistory = [] } = parameters;
   const maxRetries = 3;
   const retryDelay = 2000; // 2초
 
@@ -73,7 +75,7 @@ export const getBotResponse = async (parameters: GetBotResponseParameters, retry
     }
 
     // 채팅 히스토리를 OpenAI 형식으로 변환
-    const historyMessages = convertHistoryToOpenAIMessages(conversationHistory, agentName);
+    const historyMessages = convertHistoryToOpenAIMessages(conversationHistory, agentName, agentInstructionMessage);
 
     // 새 사용자 메시지 추가
     const messages: ChatMessage[] = [...historyMessages, { role: 'user', content: userMessage }];

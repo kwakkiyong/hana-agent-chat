@@ -97,6 +97,7 @@ export const useChat = (
           userUuid: 'user-uuid-001',
           agentId,
           agentName,
+          agentInstructionMessage: selectedAgent?.agentInstructionMessage,
           sessionId,
           adkSessionId,
           conversationHistory, // 히스토리 전달
@@ -115,6 +116,7 @@ export const useChat = (
             agentId: selectedAgent?.agentId,
             agentName: selectedAgent?.agentName,
             agentDesc: selectedAgent?.agentDesc,
+            agentInstructionMessage: selectedAgent?.agentInstructionMessage,
             authGroupStatus: selectedAgent?.authGroupStatus,
             ownerY: selectedAgent?.ownerY,
           });

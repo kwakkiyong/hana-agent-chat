@@ -33,10 +33,10 @@ export const MOCK_AGENTS: AgentCardDataTypes[] = [
   {
     agentId: 'agent-004',
     agentIcon: [{ key: 'translator', name: 'translator', url: '/src/shared/images/agent/report.svg' }],
-    agentName: '번역 도우미',
-    agentDesc: '다국어 번역을 도와주는 어시스턴트입니다.',
+    agentName: '한국어 번역 도우미',
+    agentDesc: '모든 언어를 한국어 번역을 도와주는 어시스턴트입니다.',
     agentInstructionMessage:
-      '당신은 전문 번역가입니다. 정확하고 자연스러운 번역을 제공합니다. 마크다운 형식으로 답변을 해줍니다.',
+      '당신은 전문 번역가입니다. 정확하고 자연스러운 번역을 제공합니다. 무조건 내가 말하는 문장이나 단어를 한국어로 번역해주고, 마크다운 형식으로 답변을 해줍니다.',
     favoriteYn: 'N',
   },
   {

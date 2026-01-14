@@ -10,6 +10,7 @@ type AgentData = {
   agentId?: string;
   agentName?: string;
   agentDesc?: string;
+  agentInstructionMessage?: string;
   agentFilterName?: string;
   ownerY?: string;
 };

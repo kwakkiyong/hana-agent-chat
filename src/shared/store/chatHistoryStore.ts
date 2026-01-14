@@ -4,49 +4,6 @@ import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { CHAT_HISTORY_KEY } from '@shared/constants/storageKey.ts';
 import type { Message } from '@entities/messages/types/chat';
 
-// Date와 File 객체를 처리하는 커스텀 storage
-const customStorage: StateStorage = {
-  getItem: (name: string): string | null => {
-    // Zustand persist는 문자열을 기대하므로 원본 문자열 반환
-    return localStorage.getItem(name);
-  },
-  setItem: (name: string, value: string): void => {
-    try {
-      localStorage.setItem(name, value);
-    } catch (error) {
-      console.error('Error saving chat history to localStorage:', error);
-      // localStorage 용량 초과 시 오래된 데이터 삭제 시도
-      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
-        console.warn('localStorage 용량 초과. 오래된 채팅 이력을 삭제합니다.');
-        // 가장 오래된 채팅방부터 삭제
-        try {
-          const parsed = JSON.parse(value);
-          if (parsed.state?.chatRooms && parsed.state.chatRooms.length > 10) {
-            const sortedRooms = [...parsed.state.chatRooms].sort(
-              (a, b) => new Date(a.lastMessageTime).getTime() - new Date(b.lastMessageTime).getTime(),
-            );
-            const roomsToKeep = sortedRooms.slice(-10);
-            const roomsToRemove = sortedRooms.slice(0, sortedRooms.length - 10);
-            
-            // 오래된 채팅방의 메시지 삭제
-            roomsToRemove.forEach((room: any) => {
-              delete parsed.state.chatMessages[room.id];
-            });
-            
-            parsed.state.chatRooms = roomsToKeep;
-            localStorage.setItem(name, JSON.stringify(parsed));
-          }
-        } catch {
-          // 복구 실패 시 그냥 넘어감
-        }
-      }
-    }
-  },
-  removeItem: (name: string): void => {
-    localStorage.removeItem(name);
-  },
-};
-
 export interface ChatRoom {
   id: string;
   title: string;
@@ -173,17 +130,41 @@ export const useChatHistoryStore = create(
     }),
     {
       name: CHAT_HISTORY_KEY,
-      storage: customStorage, // 커스텀 storage 사용 (Date 객체 처리)
+      storage: createJSONStorage(() => localStorage), // JSON 직렬화/역직렬화 자동 처리
       merge: (persistedState: any, currentState: ChatHistoryStore) => {
         // 복원된 상태의 Date 변환
         if (!persistedState) {
           return currentState;
         }
-        const converted = convertDatesInState(persistedState);
-        return {
-          ...currentState,
-          ...converted,
-        };
+        // Zustand persist는 { state: {...}, version: 0 } 형태로 저장하므로 state를 추출
+        // persistedState가 이미 state 객체인 경우와 { state: {...} } 형태인 경우 모두 처리
+        const stateToConvert = persistedState.state || persistedState;
+        
+        // 빈 객체인 경우 현재 상태 반환
+        if (!stateToConvert || (typeof stateToConvert === 'object' && Object.keys(stateToConvert).length === 0)) {
+          return currentState;
+        }
+        
+        const converted = convertDatesInState(stateToConvert);
+        
+        // 변환된 데이터가 있으면 병합, 없으면 현재 상태 반환
+        if (converted.chatRooms && converted.chatRooms.length > 0) {
+          return {
+            ...currentState,
+            ...converted,
+          };
+        }
+        
+        // chatMessages만 있는 경우도 반환
+        if (converted.chatMessages && Object.keys(converted.chatMessages).length > 0) {
+          return {
+            ...currentState,
+            chatMessages: converted.chatMessages,
+            chatRooms: stateToConvert.chatRooms || currentState.chatRooms,
+          };
+        }
+        
+        return currentState;
       },
     },
   ),
